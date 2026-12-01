@@ -1,5 +1,5 @@
 // Markdown mínimo usado pelos enunciados (imagens, negrito, itálico, parágrafos).
-const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 
 export function md(src: string): string {
   return esc(src)

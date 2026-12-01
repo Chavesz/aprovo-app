@@ -16,11 +16,11 @@ Escopo: `netlify/functions/*`, `netlify/lib/*`, `supabase/migrations`, renderiza
 ## Achados (corrigidos no C3)
 | # | Gravidade | Achado | Correção |
 | - | - | - | - |
-| 1 | Média | `md()` não escapa aspas: `![x](https://a" onerror="...)` vira atributo no `<img>` (XSS a partir de questão gerada por IA ou importada) | escapar `"` e `'` |
-| 2 | Média | Ranking calculado do histórico que o próprio aluno envia: dá para inflar com respostas falsas (datas no futuro, ids repetidos, milhares por dia) | servidor descarta datas futuras e repetições e limita respostas por dia |
-| 3 | Média | Usuário pode ser um e-mail (`normalizar` aceita `@`) e o ranking devolve a chave do usuário para todos | ranking mascara o usuário quando parece e-mail |
-| 4 | Baixa | Criar conta sem limite por IP (spam de contas para ranking/convite) | limite de contas por IP por hora |
-| 5 | Baixa | `reportar` anônimo sem limite | exige sessão |
+| 1 | Média (corrigido) | `md()` não escapa aspas: `![x](https://a" onerror="...)` vira atributo no `<img>` (XSS a partir de questão gerada por IA ou importada) | escapar `"` e `'` |
+| 2 | Média (corrigido) | Ranking calculado do histórico que o próprio aluno envia: dá para inflar com respostas falsas (datas no futuro, ids repetidos, milhares por dia) | servidor descarta datas futuras e repetições e limita respostas por dia |
+| 3 | Média (corrigido) | Usuário pode ser um e-mail (`normalizar` aceita `@`) e o ranking devolve a chave do usuário para todos | ranking mascara o usuário quando parece e-mail |
+| 4 | Baixa (corrigido) | Criar conta sem limite por IP (spam de contas para ranking/convite) | limite de contas por IP por hora |
+| 5 | Baixa (corrigido) | `reportar` anônimo sem limite | exige sessão |
 
 ## Pendências do Kauã (configuração, não código)
 - Definir `MP_WEBHOOK_SECRET` na Netlify (hoje a assinatura do MP é opcional; o risco é baixo porque o dado é reconsultado).
