@@ -1088,3 +1088,9 @@ select, input[type='text'], input[type='password'], textarea { border-radius: 10
 .analise-erros li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--linha); }
 .analise-erros li:last-child { border: 0; }
 .analise-erros li small { display: block; color: var(--tinta-2); font-size: .82rem; }
+.mapa-dias { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, 1fr); gap: 3px; max-width: 100%; overflow-x: auto; padding: 4px 0; }
+.mapa-dias i { width: 14px; height: 14px; border-radius: 3px; background: var(--papel-2); }
+.mapa-dias i.n1 { background: color-mix(in srgb, var(--acento) 25%, var(--papel-2)); }
+.mapa-dias i.n2 { background: color-mix(in srgb, var(--acento) 50%, var(--papel-2)); }
+.mapa-dias i.n3 { background: color-mix(in srgb, var(--acento) 75%, var(--papel-2)); }
+.mapa-dias i.n4 { background: var(--acento); }

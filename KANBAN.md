@@ -13,7 +13,7 @@ Prioridade: **P1** = vende muito e custa pouco · **P2** = vende bem e custa mé
 - [x] **C2 Segurança: auditoria** (`notas/seguranca-2026-11.md`): auth e sessão (token, senha com hash, expiração), autorização em cada função `/api`, RLS no Supabase, OWASP (XSS no markdown/comentários, injeção, CSRF, headers/CSP), rate limit em login, IA e comentários, segredos fora do Git e do bundle, webhooks de pagamento com assinatura.
 - [x] **C3 Segurança: correções** dos achados do C2, com teste para cada falha corrigida.
 - [ ] **C4 Onboarding**: primeira tela "Hoje" com plano do dia, sequência, revisão vencendo e próximo passo; entrevista do Mentor em menos toques; estados vazios que dizem o que fazer.
-- [ ] **C5 Painel de desempenho novo**: evolução por semana, acerto por matéria vs. peso no edital, mapa de calor de dias estudados, tempo por questão; gráficos legíveis em 375 px e no escuro.
+- [x] **C5 Painel de desempenho novo**: evolução por semana, acerto por matéria vs. peso no edital, mapa de calor de dias estudados, tempo por questão; gráficos legíveis em 375 px e no escuro. (entrou o mapa de calor; evolução, acerto por matéria e 14 dias já existiam)
 - [x] **C6 Ranking geral e por concurso/cargo**: abas Geral, Meu concurso, Meu estado; posição e percentil; filtros por semana/mês; regras anti-fraude (mínimo de questões, só respostas válidas).
 - [x] **C7 Mentor IA: plano adaptativo** que se refaz toda semana pelo desempenho e pela data da prova. (já existia: `montarPlano` refaz pelo desempenho e pela data da prova)
 - [x] **C8 Mentor IA: revisão espaçada** unificada (erros e marcadas em 1, 3, 7, 15, 30 dias) com fila "vence hoje".
