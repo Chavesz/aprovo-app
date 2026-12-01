@@ -253,6 +253,7 @@ export default function Mentor({ questoes, historico, onPraticar }: { questoes: 
       {aviso && <p className="aviso">{aviso}</p>}
 
       <ResumoSemana historico={historico} questoes={questoes} />
+      <AnaliseErros historico={historico} questoes={questoes} onPraticar={onPraticar} />
       {plano && <Plano plano={plano} perfil={perfil} onPraticar={onPraticar} onAviso={setAviso} onUso={setUso} />}
       <Chat ctx={() => (plano ? contexto(perfil, historico, questoes, plano) : '')} uso={uso} onUso={setUso} />
       <Planos uso={uso} />
@@ -430,6 +431,53 @@ function baixarAgenda(semana: ReturnType<typeof montarPlano>['semana']) {
 }
 
 // Resumo da semana do Mentor: compara os últimos 7 dias com os 7 anteriores, sem gastar IA.
+/** Análise de erros (sem gastar IA): assuntos onde mais erra nos últimos 30 dias, tendência e erros que se repetem. */
+function AnaliseErros({ historico, questoes, onPraticar }: { historico: Resposta[]; questoes: Questao[]; onPraticar: (d: string, a: string) => void }) {
+  const agora = Date.now(), D = 86400000;
+  const porId = new Map(questoes.map((q) => [q.id, q]));
+  const rec = historico.filter((r) => r.em > agora - 30 * D);
+  const grupos = new Map<string, { d: string; a: string; t: number; e: number; t15: number; e15: number }>();
+  rec.forEach((r) => {
+    const q = porId.get(r.id);
+    if (!q) return;
+    const k = `${q.disciplina}|${q.assunto}`;
+    const g = grupos.get(k) ?? { d: q.disciplina, a: q.assunto, t: 0, e: 0, t15: 0, e15: 0 };
+    g.t++; if (!r.certa) g.e++;
+    if (r.em > agora - 15 * D) { g.t15++; if (!r.certa) g.e15++; }
+    grupos.set(k, g);
+  });
+  const fracos = [...grupos.values()].filter((g) => g.t >= 4 && g.e / g.t >= 0.4).sort((x, y) => y.e / y.t - x.e / x.t || y.e - x.e).slice(0, 3);
+  const vezes = new Map<string, number>();
+  historico.forEach((r) => { if (!r.certa) vezes.set(r.id, (vezes.get(r.id) ?? 0) + 1); });
+  const repetidos = [...vezes.values()].filter((n) => n >= 2).length;
+  if (!fracos.length && !repetidos) return null;
+  const tendencia = (g: { t: number; e: number; t15: number; e15: number }) => {
+    const antes = g.t - g.t15, eAntes = g.e - g.e15;
+    if (antes < 2 || g.t15 < 2) return '';
+    const dif = Math.round((g.e15 / g.t15 - eAntes / antes) * 100);
+    return dif <= -10 ? 'melhorando' : dif >= 10 ? 'piorando' : 'estável';
+  };
+  return (
+    <div className="analise-erros">
+      <p className="rotulo">Onde você mais erra (30 dias)</p>
+      {fracos.length > 0 && (
+        <ol>
+          {fracos.map((g) => {
+            const t = tendencia(g);
+            return (
+              <li key={g.d + g.a}>
+                <span><strong>{g.a && g.a !== 'Geral' ? g.a : g.d}</strong><small>{g.a && g.a !== 'Geral' ? `${g.d} · ` : ''}errou {g.e} de {g.t} ({Math.round((g.e / g.t) * 100)}%){t ? ` · ${t}` : ''}</small></span>
+                <button className="link" onClick={() => onPraticar(g.d, g.a)}>Treinar</button>
+              </li>
+            );
+          })}
+        </ol>
+      )}
+      {repetidos > 0 && <p className="nota">{repetidos} {repetidos === 1 ? 'questão você errou' : 'questões você errou'} mais de uma vez: elas estão na revisão espaçada. Peça ao Mentor o "Por que errei?" para fechar a lacuna.</p>}
+    </div>
+  );
+}
+
 function ResumoSemana({ historico, questoes }: { historico: Resposta[]; questoes: Questao[] }) {
   const agora = Date.now(), D = 86400000;
   const s1 = historico.filter((r) => r.em > agora - 7 * D), s0 = historico.filter((r) => r.em <= agora - 7 * D && r.em > agora - 14 * D);
