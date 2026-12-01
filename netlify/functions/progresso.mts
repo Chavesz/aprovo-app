@@ -4,6 +4,7 @@ import { json, usuarioDaRequisicao } from '../lib/contas';
 import { espelharProgresso } from '../lib/supa';
 
 const LIMITE = 4_000_000; // ~4 MB por conta
+const LIMITE_DIA = 600; // respostas por dia que contam no ranking
 
 interface Resp {
   id: string;
@@ -27,6 +28,19 @@ const semanaAtual = () => Math.floor((Date.now() - 3 * 3600_000 + 3 * 86400_000)
 /** Guarda o resumo usado no ranking: totais, o dia de hoje e as provas completas (simulados com 30+ questões). */
 async function atualizarRanking(usuario: string, historico: Resp[], feitas: Prova[], perfil?: { cargo?: string; concurso?: string; uf?: string } | null) {
   if (!Array.isArray(historico)) return;
+  // Anti-fraude: o histórico vem do aparelho; descarta datas no futuro e repetições, e limita respostas por dia.
+  const agora = Date.now() + 5 * 60_000;
+  const vistos = new Set<string>();
+  const porDia = new Map<string, number>();
+  historico = historico.filter((h) => {
+    if (!h || typeof h.id !== 'string' || typeof h.em !== 'number' || h.em > agora || h.em < 1_600_000_000_000) return false;
+    const k = `${h.id}|${h.em}`;
+    if (vistos.has(k)) return false;
+    vistos.add(k);
+    const d = diaBR(h.em), n = (porDia.get(d) ?? 0) + 1;
+    porDia.set(d, n);
+    return n <= LIMITE_DIA;
+  });
   if (!Array.isArray(feitas)) feitas = [];
   const conta = (await getStore({ name: 'usuarios', consistency: 'strong' }).get(usuario, { type: 'json' })) as {
     nome?: string;

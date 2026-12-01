@@ -1,8 +1,22 @@
 // /api/conta: criar conta, entrar e sair.
+import { getStore } from '@netlify/blobs';
 import { criarConta, entrar, json, sair } from '../lib/contas';
 import { registrarEmail } from '../lib/cakto';
 import { registrarConvite } from '../lib/convites';
 import { boasVindas, emails, emailValido, enviarEmail } from '../lib/email';
+
+/** Limite de contas novas por IP por hora (contra contas falsas no ranking e nos convites). */
+const CONTAS_POR_HORA = 5;
+async function podeCriar(req: Request) {
+  const ip = req.headers.get('x-nf-client-connection-ip') ?? req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? '';
+  if (!ip) return true;
+  const st = getStore({ name: 'limite-contas', consistency: 'strong' });
+  const chave = `${ip.replace(/[^\w.:-]/g, '_')}-${Math.floor(Date.now() / 3600_000)}`;
+  const n = Number(await st.get(chave)) || 0;
+  if (n >= CONTAS_POR_HORA) return false;
+  await st.set(chave, String(n + 1));
+  return true;
+}
 
 export default async (req: Request) => {
   if (req.method !== 'POST') return json({ erro: 'Use POST.' }, 405);
@@ -14,6 +28,7 @@ export default async (req: Request) => {
   }
   try {
     if (corpo.acao === 'criar') {
+      if (!(await podeCriar(req))) return json({ erro: 'Muitas contas criadas daqui. Tente de novo em uma hora.' }, 429);
       const c = await criarConta(corpo.usuario ?? '', corpo.nome ?? '', corpo.senha ?? '');
       // E-mail é opcional; serve para boas-vindas e lembrete de revisão (enviados só quando o e-mail estiver ligado).
       const email = (corpo.email ?? '').trim().toLowerCase();

@@ -4,7 +4,8 @@ import { json, usuarioDaRequisicao } from '../lib/contas';
 
 export default async (req: Request) => {
   if (req.method !== 'POST') return json({ erro: 'Método não permitido.' }, 405);
-  const usuario = (await usuarioDaRequisicao(req)) ?? 'anonimo';
+  const usuario = await usuarioDaRequisicao(req);
+  if (!usuario) return json({ erro: 'Entre na conta para reportar.' }, 401);
   const p = (await req.json().catch(() => ({}))) as { id?: string; motivo?: string; texto?: string };
   const id = String(p.id ?? '').slice(0, 80);
   if (!id) return json({ erro: 'Questão não informada.' }, 400);

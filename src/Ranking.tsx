@@ -123,7 +123,8 @@ export default function Ranking({ conta }: { conta: Conta }) {
   // Recorte do ranking geral: todo mundo, quem estuda para o mesmo cargo ou quem é do mesmo estado.
   const perfil = (() => { try { return JSON.parse(localStorage.getItem('cq:mentor') ?? 'null') as { cargo?: string; concurso?: string; uf?: string } | null; } catch { return null; } })();
   const meuConcurso = (perfil?.cargo || perfil?.concurso || '').trim();
-  const [recorte, setRecorte] = useState<'brasil' | 'concurso' | 'uf'>('brasil');
+  // 'brasil', 'uf', 'concurso' (o meu) ou 'c:<nome>' para ver o ranking de outro concurso.
+  const [recorte, setRecorte] = useState<string>('brasil');
 
   useEffect(() => {
     // Espera o envio do progresso mais recente antes de buscar.
@@ -139,8 +140,14 @@ export default function Ranking({ conta }: { conta: Conta }) {
   const c = CRITERIOS.find((x) => x.id === criterio)!;
   const norm = (x = '') => x.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
   const todos = (linhas ?? []).filter((l) =>
-    recorte === 'concurso' ? l.eu || (!!meuConcurso && norm(l.concurso) === norm(meuConcurso)) : recorte === 'uf' ? l.eu || (!!perfil?.uf && l.uf === perfil.uf) : true
+    recorte === 'concurso' ? l.eu || (!!meuConcurso && norm(l.concurso) === norm(meuConcurso)) : recorte === 'uf' ? l.eu || (!!perfil?.uf && l.uf === perfil.uf) : recorte.startsWith('c:') ? norm(l.concurso) === norm(recorte.slice(2)) : true
   );
+  // Concursos com pelo menos 2 alunos, para o ranking por curso/concurso.
+  const concursos = (() => {
+    const m = new Map<string, { nome: string; n: number }>();
+    (linhas ?? []).forEach((l) => { const k = norm(l.concurso); if (!k) return; const x = m.get(k) ?? { nome: l.concurso!.trim(), n: 0 }; x.n++; m.set(k, x); });
+    return [...m.values()].filter((x) => x.n >= 2 && norm(x.nome) !== norm(meuConcurso)).sort((a, b) => b.n - a.n).slice(0, 30);
+  })();
   const ordenadas = todos.filter((l) => c.valor(l) >= 0).sort((a, b) => c.valor(b) - c.valor(a));
   const fora = todos.filter((l) => c.valor(l) < 0);
   const minhaPos = ordenadas.findIndex((l) => l.eu);
@@ -164,7 +171,7 @@ export default function Ranking({ conta }: { conta: Conta }) {
           'Só você por aqui, por enquanto'
         ) : minhaPos >= 0 ? (
           <>
-            Você está em {minhaPos + 1}º <span className="titulo-sub">de {ordenadas.length} · {c.rotulo}</span>
+            Você está em {minhaPos + 1}º <span className="titulo-sub">de {ordenadas.length} · {c.rotulo}{ordenadas.length >= 5 ? ` · top ${Math.max(1, Math.ceil(((minhaPos + 1) / ordenadas.length) * 100))}%` : ''}</span>
           </>
         ) : (
           'Quem está na frente?'
@@ -204,6 +211,12 @@ export default function Ranking({ conta }: { conta: Conta }) {
         <button className="ranking-aba" aria-pressed={recorte === 'brasil'} onClick={() => setRecorte('brasil')}>Brasil</button>
         {meuConcurso && <button className="ranking-aba" aria-pressed={recorte === 'concurso'} onClick={() => setRecorte('concurso')}>{meuConcurso.length > 22 ? meuConcurso.slice(0, 21) + '…' : meuConcurso}</button>}
         {perfil?.uf && <button className="ranking-aba" aria-pressed={recorte === 'uf'} onClick={() => setRecorte('uf')}>{perfil.uf}</button>}
+        {concursos.length > 0 && (
+          <select className="ranking-outro" aria-label="Ver ranking de outro concurso" value={recorte.startsWith('c:') ? recorte : ''} onChange={(e) => setRecorte(e.target.value || 'brasil')}>
+            <option value="">Outro concurso…</option>
+            {concursos.map((x) => <option key={x.nome} value={`c:${x.nome}`}>{x.nome} ({x.n})</option>)}
+          </select>
+        )}
       </div>
       <div className="ranking-abas" role="tablist" aria-label="Tipo de ranking">
         {CRITERIOS.map((x) => (

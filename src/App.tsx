@@ -399,7 +399,7 @@ function Painel({ conta, onSair }: { conta: Conta; onSair: () => void }) {
         )}
         {questoes && !comecar && aba === 'praticar' && filtros.status !== 'hoje' && revisaoDoDia(historico).size > 0 && (
           <div className="aviso revisao-dia">
-            <span>🔁 {revisaoDoDia(historico).size} questões que você errou estão no dia de revisar (1, 3, 7 e 30 dias).</span>
+            <span>🔁 {revisaoDoDia(historico).size} questões que você errou estão no dia de revisar (1, 3, 7, 15 e 30 dias).</span>
             <button className="btn" onClick={() => setFiltros({ ...FILTROS_VAZIOS, status: 'hoje' })}>Revisar agora</button>
           </div>
         )}
@@ -619,8 +619,8 @@ function ordemInteligente(lista: Questao[], historico: Resposta[]) {
     .map((x) => x.q);
 }
 
-/** Revisão espaçada: questão errada volta 1, 3, 7 e 30 dias depois; cada acerto na revisão empurra para o próximo intervalo. */
-const INTERVALOS = [1, 3, 7, 30];
+/** Revisão espaçada: questão errada volta 1, 3, 7, 15 e 30 dias depois; cada acerto na revisão empurra para o próximo intervalo. */
+const INTERVALOS = [1, 3, 7, 15, 30];
 /** Questões que menos de 40% da comunidade acerta (carregado uma vez por sessão). */
 const DIFICEIS = new Set<string>();
 const carregarDificeis = () =>
@@ -2000,6 +2000,8 @@ function Desempenho({
         <span className="legenda-cor certo" /> acertos <span className="legenda-cor total" /> total do dia
       </p>
 
+      <MapaDias historico={historico} />
+
       <h2 className="subtitulo">Por disciplina</h2>
       <ul className="assuntos">
         {disciplinas.map((g) => (
@@ -2055,6 +2057,27 @@ function Desempenho({
 const CORES_PIZZA = ['#2f7d5b', '#c9822b', '#3b6ea8', '#b04a4a', '#7a5ba8', '#8a8478'];
 
 /** Gráfico de pizza (rosca) em SVG, com legenda. */
+/** Mapa de calor das últimas 12 semanas: cada quadrado é um dia, mais escuro = mais questões. */
+function MapaDias({ historico }: { historico: Resposta[] }) {
+  const porDia = new Map<string, number>();
+  historico.forEach((h) => { const k = diaChave(h.em); porDia.set(k, (porDia.get(k) ?? 0) + 1); });
+  const hoje = new Date(); hoje.setHours(12, 0, 0, 0);
+  const inicio = new Date(hoje); inicio.setDate(inicio.getDate() - 83 - inicio.getDay());
+  const dias: { k: string; n: number; d: Date }[] = [];
+  for (const d = new Date(inicio); d <= hoje; d.setDate(d.getDate() + 1)) { const k = diaChave(d.getTime()); dias.push({ k, n: porDia.get(k) ?? 0, d: new Date(d) }); }
+  const max = Math.max(1, ...dias.map((x) => x.n));
+  const estudados = dias.filter((x) => x.n).length;
+  const nivel = (n: number) => (!n ? 0 : n / max > 0.66 ? 4 : n / max > 0.33 ? 3 : n / max > 0.1 ? 2 : 1);
+  return (
+    <>
+      <h2 className="subtitulo">Dias de estudo <span className="nota">{estudados} nas últimas 12 semanas</span></h2>
+      <div className="mapa-dias" role="img" aria-label={`${estudados} dias com estudo nas últimas 12 semanas`}>
+        {dias.map((x) => <i key={x.k} className={`n${nivel(x.n)}`} title={`${x.d.toLocaleDateString('pt-BR')}: ${x.n} questões`} />)}
+      </div>
+    </>
+  );
+}
+
 function Pizza({
   titulo,
   fatias,

@@ -293,7 +293,7 @@ export default function Comecar({ questoes, selecionar, onResponder, onPronto, o
                 </li>
               ))}
             </ol>
-            <p className="nota">Toda semana eu reviso o plano pelo seu desempenho: o que você errar volta para revisão em 1, 3, 7 e 30 dias.</p>
+            <p className="nota">Toda semana eu reviso o plano pelo seu desempenho: o que você errar volta para revisão em 1, 3, 7, 15 e 30 dias.</p>
             <div className="linha-botoes">
               <button className="btn btn-grande" onClick={() => onIr('praticar')}>Começar a treinar</button>
               <button className="btn btn-sec" onClick={() => onIr('mentor')}>Falar com o Mentor</button>
