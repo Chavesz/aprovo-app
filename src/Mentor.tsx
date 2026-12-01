@@ -802,9 +802,23 @@ export function PlanoDeHoje({ questoes, historico, onPraticar, onMentor }: { que
   const pior = [...contagem.entries()].sort((x, y) => y[1] - x[1])[0];
   const feitasHoje = historico.filter((r) => new Date(r.em).toDateString() === new Date().toDateString()).length;
   const total = blocos.reduce((t, b) => t + b.min, 0);
+  // Motivação com dado real: sequência de dias e evolução do acerto sobre a semana anterior. Sem promessa de aprovação.
+  const diasEstudo = new Set(historico.map((r) => new Date(r.em).toDateString()));
+  let seq = 0;
+  for (let i = diasEstudo.has(new Date().toDateString()) ? 0 : 1; diasEstudo.has(new Date(Date.now() - i * 86400000).toDateString()); i++) seq++;
+  const D7 = 7 * 86400000, agoraMs = Date.now();
+  const sA = historico.filter((r) => r.em > agoraMs - D7), sB = historico.filter((r) => r.em <= agoraMs - D7 && r.em > agoraMs - 2 * D7);
+  const tx = (l: Resposta[]) => Math.round((l.filter((r) => r.certa).length / l.length) * 100);
+  const evolucao = sA.length >= 10 && sB.length >= 10 ? tx(sA) - tx(sB) : null;
+  const animo =
+    seq >= 2 && !feitasHoje ? `Sua sequência é de ${seq} dias: umas questões hoje mantêm ela viva.` :
+    seq >= 3 ? `${seq} dias seguidos estudando. Constância é o que mais pesa.` :
+    evolucao !== null && evolucao >= 3 ? `Seu acerto subiu ${evolucao} pontos sobre a semana passada.` :
+    evolucao !== null && evolucao <= -5 ? 'Seu acerto caiu esta semana: normal quando a matéria fica mais difícil. Revise os erros antes de avançar.' : '';
   const msg = [
     plano?.dias != null && plano.dias > 0 ? `Faltam ${plano.dias} dias para a prova.` : '',
     pior ? `Ontem você errou ${pior[1]} de ${pior[0]}: começa por ela hoje.` : feitasHoje ? `Já são ${feitasHoje} questões hoje, segue firme.` : `Hoje são ${total} min de estudo.`,
+    animo,
   ].filter(Boolean).join(' ');
   return (
     <section className="coluna hoje" aria-label="Seu dia">
