@@ -16,7 +16,7 @@ Prioridade: **P1** = vende muito e custa pouco · **P2** = vende bem e custa mé
 - [ ] **C5 Painel de desempenho novo**: evolução por semana, acerto por matéria vs. peso no edital, mapa de calor de dias estudados, tempo por questão; gráficos legíveis em 375 px e no escuro.
 - [x] **C6 Ranking geral e por concurso/cargo**: abas Geral, Meu concurso, Meu estado; posição e percentil; filtros por semana/mês; regras anti-fraude (mínimo de questões, só respostas válidas).
 - [ ] **C7 Mentor IA: plano adaptativo** que se refaz toda semana pelo desempenho e pela data da prova.
-- [ ] **C8 Mentor IA: revisão espaçada** unificada (erros e marcadas em 1, 3, 7, 15, 30 dias) com fila "vence hoje".
+- [x] **C8 Mentor IA: revisão espaçada** unificada (erros e marcadas em 1, 3, 7, 15, 30 dias) com fila "vence hoje".
 - [ ] **C9 Mentor IA: análise de erros**: padrão por assunto/tipo de pegadinha, resumo semanal e o que atacar.
 - [ ] **C10 Mentor IA: motivação**: mensagem diária curta baseada nos dados reais (sequência, meta, evolução), sem promessa de aprovação.
 - [ ] **C11 Usabilidade**: teste de tarefas (cadastrar, praticar, simulado, ver plano) em 375 px e desktop, corrigir atritos; acessibilidade AA.

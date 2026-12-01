@@ -399,7 +399,7 @@ function Painel({ conta, onSair }: { conta: Conta; onSair: () => void }) {
         )}
         {questoes && !comecar && aba === 'praticar' && filtros.status !== 'hoje' && revisaoDoDia(historico).size > 0 && (
           <div className="aviso revisao-dia">
-            <span>🔁 {revisaoDoDia(historico).size} questões que você errou estão no dia de revisar (1, 3, 7 e 30 dias).</span>
+            <span>🔁 {revisaoDoDia(historico).size} questões que você errou estão no dia de revisar (1, 3, 7, 15 e 30 dias).</span>
             <button className="btn" onClick={() => setFiltros({ ...FILTROS_VAZIOS, status: 'hoje' })}>Revisar agora</button>
           </div>
         )}
@@ -619,8 +619,8 @@ function ordemInteligente(lista: Questao[], historico: Resposta[]) {
     .map((x) => x.q);
 }
 
-/** Revisão espaçada: questão errada volta 1, 3, 7 e 30 dias depois; cada acerto na revisão empurra para o próximo intervalo. */
-const INTERVALOS = [1, 3, 7, 30];
+/** Revisão espaçada: questão errada volta 1, 3, 7, 15 e 30 dias depois; cada acerto na revisão empurra para o próximo intervalo. */
+const INTERVALOS = [1, 3, 7, 15, 30];
 /** Questões que menos de 40% da comunidade acerta (carregado uma vez por sessão). */
 const DIFICEIS = new Set<string>();
 const carregarDificeis = () =>

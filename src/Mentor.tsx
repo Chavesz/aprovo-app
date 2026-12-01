@@ -620,7 +620,7 @@ function Chat({ ctx, uso, onUso }: { ctx: () => string; uso: Uso | null; onUso: 
 const COMPARA: [string, string, string][] = [
   ['Questões oficiais com gabarito', '✓', '✓'],
   ['Simulados no estilo da banca e ranking', '✓', '✓'],
-  ['Revisão espaçada (1, 3, 7 e 30 dias)', '✓', '✓'],
+  ['Revisão espaçada (1, 3, 7, 15 e 30 dias)', '✓', '✓'],
   ['Mentor IA: conversa e "Por que errei?"', '15 por dia', '300 por dia'],
   ['Plano até a prova, revisado toda semana', 'Plano do dia', '✓'],
   ['Resumo do assunto em PDF', 'Conta nas 15', '✓'],

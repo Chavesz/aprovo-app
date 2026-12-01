@@ -40,7 +40,7 @@ export async function enviarEmail(para: string, assunto: string, html: string) {
 
 export const boasVindas = (usuario: string, nome: string) =>
   moldura(usuario, `Bem-vindo ao Aprovô, ${esc(nome)}!`,
-    '<p>Em 3 passos você já está estudando do jeito certo:</p><ol><li><strong>Escolha o concurso</strong> no Mentor (ou cole o edital).</li><li><strong>Faça o plano do dia</strong>: o Mentor diz o que estudar hoje.</li><li><strong>Revise o que errar</strong>: a questão volta em 1, 3, 7 e 30 dias.</li></ol>',
+    '<p>Em 3 passos você já está estudando do jeito certo:</p><ol><li><strong>Escolha o concurso</strong> no Mentor (ou cole o edital).</li><li><strong>Faça o plano do dia</strong>: o Mentor diz o que estudar hoje.</li><li><strong>Revise o que errar</strong>: a questão volta em 1, 3, 7, 15 e 30 dias.</li></ol>',
     'Fazer as questões de hoje', `${SITE}/`);
 
 export const lembreteRevisao = (usuario: string, nome: string, n: number) =>
@@ -48,9 +48,9 @@ export const lembreteRevisao = (usuario: string, nome: string, n: number) =>
     '<p>São questões que você errou e que chegaram no dia certo de revisar. Revisar agora é o que faz o erro virar acerto na prova.</p><p>Leva poucos minutos.</p>',
     'Revisar agora', `${SITE}/`);
 
-/** Mesma regra do app (revisaoDoDia): última resposta errada volta em 1, 3, 7 e 30 dias conforme os acertos seguidos. */
+/** Mesma regra do app (revisaoDoDia): última resposta errada volta em 1, 3, 7, 15 e 30 dias conforme os acertos seguidos. */
 export function devidasHoje(historico: { id: string; certa: boolean; em: number }[], agora = Date.now()) {
-  const INTERVALOS = [1, 3, 7, 30];
+  const INTERVALOS = [1, 3, 7, 15, 30];
   const por = new Map<string, { certa: boolean; em: number }[]>();
   for (const h of historico ?? []) por.set(h.id, [...(por.get(h.id) ?? []), h]);
   let n = 0;
